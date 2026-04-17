@@ -1,121 +1,73 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React, { useState } from 'react';
+import ImageUpload from './components/ImageUpload';
+import VideoUpload from './components/VideoUpload';
+import LiveWebcam from './components/LiveWebcam';
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+type Tab = 'image' | 'video' | 'live';
+
+const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: 'image', label: 'Image',  icon: '🖼️' },
+  { id: 'video', label: 'Video',  icon: '🎬' },
+  { id: 'live',  label: 'Live',   icon: '📸' },
+];
+
+const App: React.FC = () => {
+  const [tab, setTab] = useState<Tab>('image');
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      {/* ── Header ─────────────────────────────────────────────────────── */}
+      <header className="app-header">
+        <div className="header-inner">
+          <div className="logo">
+            <span className="logo-icon">🤟</span>
+            <div>
+              <h1 className="logo-title">Silent<span>Speak</span></h1>
+              <p className="logo-tagline">Gesture · Recognition · AI</p>
+            </div>
+          </div>
+          <span className="header-badge">Beta v0.1</span>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+      </header>
+
+      {/* ── Hero ───────────────────────────────────────────────────────── */}
+      <section className="hero">
+        <p className="hero-text">
+          Translate hand gestures into text using real-time computer vision.
+          Upload an image, a video, or stream live from your webcam.
+        </p>
       </section>
 
-      <div className="ticks"></div>
+      {/* ── Tabs ───────────────────────────────────────────────────────── */}
+      <nav className="tab-bar" role="tablist">
+        {TABS.map(({ id, label, icon }) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            className={`tab-btn ${tab === id ? 'active' : ''}`}
+            onClick={() => setTab(id)}
+            id={`tab-${id}`}
+          >
+            <span>{icon}</span> {label}
+          </button>
+        ))}
+      </nav>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {/* ── Content ────────────────────────────────────────────────────── */}
+      <main className="main-content">
+        {tab === 'image' && <ImageUpload />}
+        {tab === 'video' && <VideoUpload />}
+        {tab === 'live'  && <LiveWebcam />}
+      </main>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      {/* ── Footer ─────────────────────────────────────────────────────── */}
+      <footer className="app-footer">
+        <p>Final Year Project · Gesture-to-Text · Built with FastAPI + React</p>
+      </footer>
     </>
-  )
-}
+  );
+};
 
-export default App
+export default App;
