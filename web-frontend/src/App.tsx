@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Link, Outlet } from 'react-router-dom';
 import './App.css';
 
 const TABS = [
@@ -14,13 +14,13 @@ const App: React.FC = () => {
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <header className="app-header">
         <div className="header-inner">
-          <div className="logo">
+          <Link to="/" className="logo" style={{ textDecoration: 'none' }}>
             <span className="logo-icon">🤟</span>
             <div>
               <h1 className="logo-title">Silent<span>Speak</span></h1>
               <p className="logo-tagline">Gesture · Recognition · AI</p>
             </div>
-          </div>
+          </Link>
           <span className="header-badge">Beta v0.1</span>
         </div>
       </header>
