@@ -1,20 +1,14 @@
-import React, { useState } from 'react';
-import ImageUpload from './components/ImageUpload';
-import VideoUpload from './components/VideoUpload';
-import LiveWebcam from './components/LiveWebcam';
+import React from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
 import './App.css';
 
-type Tab = 'image' | 'video' | 'live';
-
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'image', label: 'Image',  icon: '🖼️' },
-  { id: 'video', label: 'Video',  icon: '🎬' },
-  { id: 'live',  label: 'Live',   icon: '📸' },
+const TABS = [
+  { id: 'image', label: 'Image',  icon: '🖼️', path: '/image' },
+  { id: 'video', label: 'Video',  icon: '🎬', path: '/video' },
+  { id: 'live',  label: 'Live',   icon: '📸', path: '/live' },
 ];
 
 const App: React.FC = () => {
-  const [tab, setTab] = useState<Tab>('image');
-
   return (
     <>
       {/* ── Header ─────────────────────────────────────────────────────── */}
@@ -41,25 +35,22 @@ const App: React.FC = () => {
 
       {/* ── Tabs ───────────────────────────────────────────────────────── */}
       <nav className="tab-bar" role="tablist">
-        {TABS.map(({ id, label, icon }) => (
-          <button
+        {TABS.map(({ id, label, icon, path }) => (
+          <NavLink
             key={id}
+            to={path}
             role="tab"
-            aria-selected={tab === id}
-            className={`tab-btn ${tab === id ? 'active' : ''}`}
-            onClick={() => setTab(id)}
+            className={({ isActive }) => `tab-btn ${isActive ? 'active' : ''}`}
             id={`tab-${id}`}
           >
             <span>{icon}</span> {label}
-          </button>
+          </NavLink>
         ))}
       </nav>
 
       {/* ── Content ────────────────────────────────────────────────────── */}
       <main className="main-content">
-        {tab === 'image' && <ImageUpload />}
-        {tab === 'video' && <VideoUpload />}
-        {tab === 'live'  && <LiveWebcam />}
+        <Outlet />
       </main>
 
       {/* ── Footer ─────────────────────────────────────────────────────── */}
