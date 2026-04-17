@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# UV / Virtual Environments
+.venv/
+venv/
+env/
+.env
+.env.local
+
+# Temp uploads
+uploads/
+*.tmp
+*.temp
+/tmp/
