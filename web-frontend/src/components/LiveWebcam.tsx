@@ -39,6 +39,8 @@ const LiveWebcam: React.FC<Props> = ({ history, addPrediction, clearHistory }) =
         setIsStreaming(true);
         setPrediction('Connecting model...');
         console.log('WebSocket connected');
+        // Start sending frames
+        sendFramesLoop();
       };
 
       ws.onmessage = (event) => {
@@ -57,9 +59,6 @@ const LiveWebcam: React.FC<Props> = ({ history, addPrediction, clearHistory }) =
       };
 
       wsRef.current = ws;
-
-      // Start sending frames
-      sendFramesLoop();
       
     } catch (err) {
       console.error(err);
@@ -90,29 +89,34 @@ const LiveWebcam: React.FC<Props> = ({ history, addPrediction, clearHistory }) =
   };
 
   const sendFramesLoop = () => {
-    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
+    if (!wsRef.current) return;
+    
+    // Only send frame if open
+    if (wsRef.current.readyState === WebSocket.OPEN) {
+      if (videoRef.current && canvasRef.current) {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d');
 
-    if (videoRef.current && canvasRef.current) {
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      const ctx = canvas.getContext('2d');
-
-      if (ctx && video.videoWidth > 0 && video.videoHeight > 0) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        
-        // Convert canvas to Base64 JPEG
-        const base64Data = canvas.toDataURL('image/jpeg', 0.7);
-        wsRef.current.send(base64Data);
+        if (ctx && video.videoWidth > 0 && video.videoHeight > 0) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          
+          // Convert canvas to Base64 JPEG
+          const base64Data = canvas.toDataURL('image/jpeg', 0.7);
+          wsRef.current.send(base64Data);
+        }
       }
     }
 
     // Recursively call every 200ms
-    if (isStreaming || wsRef.current?.readyState === WebSocket.OPEN) {
+    if (isStreaming || wsRef.current.readyState === WebSocket.OPEN || wsRef.current.readyState === WebSocket.CONNECTING) {
       setTimeout(sendFramesLoop, 200);
     }
   };
+
+
 
   // Cleanup on unmount
   useEffect(() => {
