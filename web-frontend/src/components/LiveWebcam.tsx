@@ -149,6 +149,13 @@ const LiveWebcam: React.FC<Props> = ({ history, addPrediction, clearHistory }) =
             {/* Hidden canvas for capturing frames */}
             <canvas ref={canvasRef} style={{ display: 'none' }} />
             
+            {/* Live Prediction Overlay */}
+            {isStreaming && (
+              <div className="live-prediction-overlay">
+                {prediction}
+              </div>
+            )}
+            
             {/* Placeholder when not streaming */}
             {!isStreaming && (
               <div style={{ height: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.3)', width: '100%' }}>

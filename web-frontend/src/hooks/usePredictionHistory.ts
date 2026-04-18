@@ -32,6 +32,9 @@ export function usePredictionHistory() {
   const addPrediction = (prediction: string, mode: 'image' | 'video' | 'live') => {
     if (!prediction || prediction.trim() === '' || prediction.includes('Waiting for stream')) return;
     
+    // Ignore empty/invalid detections so they don't pollute the chat history
+    if (prediction === 'No Detection' || prediction === 'Invalid ROI') return;
+    
     setHistory(prev => {
       // Prevent duplicate consecutive entries (mostly for webcam mode)
       if (prev.length > 0 && prev[prev.length - 1].prediction === prediction) {
