@@ -4,10 +4,12 @@ import VideoUpload from './components/VideoUpload';
 import LiveWebcam from './components/LiveWebcam';
 import HeaderNav from './components/HeaderNav';
 import BottomNavBar, { type Mode } from './components/BottomNavBar';
+import { usePredictionHistory } from './hooks/usePredictionHistory';
 
 function App() {
   const [activeMode, setActiveMode] = useState<Mode>('image');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const { history, addPrediction, clearHistory } = usePredictionHistory();
 
   // Load theme from localStorage on mount
   useEffect(() => {
@@ -34,9 +36,9 @@ function App() {
       <main className="app-container">
         {/* Animated transition wrapper could go here if desired */}
         <div style={{ maxWidth: '1000px', margin: '0 auto', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-          {activeMode === 'image' && <ImageUpload />}
-          {activeMode === 'video' && <VideoUpload />}
-          {activeMode === 'live' && <LiveWebcam />}
+          {activeMode === 'image' && <ImageUpload history={history} addPrediction={addPrediction} clearHistory={clearHistory} />}
+          {activeMode === 'video' && <VideoUpload history={history} addPrediction={addPrediction} clearHistory={clearHistory} />}
+          {activeMode === 'live' && <LiveWebcam history={history} addPrediction={addPrediction} clearHistory={clearHistory} />}
         </div>
       </main>
 

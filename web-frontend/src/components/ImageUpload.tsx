@@ -1,8 +1,16 @@
 import React, { useState, useRef } from 'react';
-import { Upload, Image as ImageIcon, X, Loader2 } from 'lucide-react';
+import { Upload, Image as ImageIcon, X, Loader2, AlertCircle } from 'lucide-react';
 import { uploadImage } from '../api/axios';
+import { type HistoryItem } from '../hooks/usePredictionHistory';
+import HistoryList from './HistoryList';
 
-const ImageUpload: React.FC = () => {
+interface Props {
+  history: HistoryItem[];
+  addPrediction: (pred: string, mode: 'image' | 'video' | 'live') => void;
+  clearHistory: () => void;
+}
+
+const ImageUpload: React.FC<Props> = ({ history, addPrediction, clearHistory }) => {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [prediction, setPrediction] = useState<string | null>(null);
@@ -44,6 +52,7 @@ const ImageUpload: React.FC = () => {
     try {
       const result = await uploadImage(file);
       setPrediction(result.prediction);
+      addPrediction(result.prediction, 'image');
     } catch (err) {
       console.error(err);
       setError('Failed to analyze image. Please ensure the backend is running.');
@@ -95,7 +104,7 @@ const ImageUpload: React.FC = () => {
             </div>
           )}
 
-          {file && !prediction && (
+          {file && (
             <button 
               className="btn-primary" 
               onClick={handleSubmit} 
@@ -108,39 +117,20 @@ const ImageUpload: React.FC = () => {
               )}
             </button>
           )}
+
+          {error && (
+            <div style={{ color: 'var(--error)', marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}>
+              <AlertCircle size={20} />
+              <p>{error}</p>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Output Column */}
       <div className="output-column">
-        <div className="glass-panel">
-          {!prediction && !loading && !error && (
-            <div style={{ color: 'var(--text-secondary)' }}>
-              <ImageIcon size={48} style={{ opacity: 0.2, margin: '0 auto 1rem auto', display: 'block' }} />
-              <p>Upload an image and analyze it to see the prediction here.</p>
-            </div>
-          )}
-
-          {loading && (
-            <div style={{ color: 'var(--accent-primary)' }}>
-              <Loader2 size={48} className="loader-spinner" style={{ margin: '0 auto 1rem auto', display: 'block' }} />
-              <p>Processing image with GestureCNN...</p>
-            </div>
-          )}
-
-          {error && (
-            <div style={{ color: 'var(--error)' }}>
-              <X size={48} style={{ margin: '0 auto 1rem auto', display: 'block' }} />
-              <p>{error}</p>
-            </div>
-          )}
-
-          {prediction && (
-            <div className="prediction-result" style={{ margin: 0, width: '100%' }}>
-              <div className="prediction-label">Detected Gesture</div>
-              <div className="prediction-value">{prediction}</div>
-            </div>
-          )}
+        <div className="glass-panel" style={{ padding: 0 }}>
+          <HistoryList history={history} clearHistory={clearHistory} />
         </div>
       </div>
     </div>

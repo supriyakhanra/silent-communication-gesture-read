@@ -1,7 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, CameraOff, Radio } from 'lucide-react';
+import { Camera, CameraOff, AlertCircle } from 'lucide-react';
+import { type HistoryItem } from '../hooks/usePredictionHistory';
+import HistoryList from './HistoryList';
 
-const LiveWebcam: React.FC = () => {
+interface Props {
+  history: HistoryItem[];
+  addPrediction: (pred: string, mode: 'image' | 'video' | 'live') => void;
+  clearHistory: () => void;
+}
+
+const LiveWebcam: React.FC<Props> = ({ history, addPrediction, clearHistory }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -34,7 +42,9 @@ const LiveWebcam: React.FC = () => {
       };
 
       ws.onmessage = (event) => {
-        setPrediction(event.data);
+        const text = event.data;
+        setPrediction(text);
+        addPrediction(text, 'live');
       };
 
       ws.onerror = () => {
@@ -141,7 +151,7 @@ const LiveWebcam: React.FC = () => {
             
             {/* Placeholder when not streaming */}
             {!isStreaming && (
-              <div style={{ height: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.3)' }}>
+              <div style={{ height: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.3)', width: '100%' }}>
                 <CameraOff size={48} color="var(--text-secondary)" />
               </div>
             )}
@@ -153,7 +163,8 @@ const LiveWebcam: React.FC = () => {
               background: isStreaming ? 'rgba(239, 68, 68, 0.1)' : undefined,
               border: isStreaming ? '1px solid var(--error)' : undefined,
               color: isStreaming ? 'var(--error)' : undefined,
-              boxShadow: isStreaming ? 'none' : undefined
+              boxShadow: isStreaming ? 'none' : undefined,
+              marginTop: 0
             }}
             onClick={isStreaming ? stopStream : startStream}
           >
@@ -163,37 +174,20 @@ const LiveWebcam: React.FC = () => {
               <><Camera size={20} /> Start Live Stream</>
             )}
           </button>
+
+          {error && (
+            <div style={{ color: 'var(--error)', marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}>
+              <AlertCircle size={20} />
+              <p>{error}</p>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Output Column */}
       <div className="output-column">
-        <div className="glass-panel">
-          {!isStreaming && !error && (
-             <div style={{ color: 'var(--text-secondary)' }}>
-               <Radio size={48} style={{ opacity: 0.2, margin: '0 auto 1rem auto', display: 'block' }} />
-               <p>Start the webcam to see live gesture translation here.</p>
-             </div>
-          )}
-
-          {error && (
-            <div style={{ color: 'var(--error)' }}>
-              <CameraOff size={48} style={{ margin: '0 auto 1rem auto', display: 'block' }} />
-              <p>{error}</p>
-            </div>
-          )}
-
-          {isStreaming && (
-            <div className="prediction-result" style={{ margin: 0, width: '100%', border: '2px solid var(--success)', background: 'transparent' }}>
-              <div className="prediction-label">Live Gesture</div>
-              <div className="prediction-value" style={{ fontSize: '3rem', margin: '1rem 0' }}>
-                {prediction}
-              </div>
-              <div style={{ color: 'var(--success)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-                <div className="live-dot" style={{ width: '6px', height: '6px' }} /> Frame Processing Active
-              </div>
-            </div>
-          )}
+        <div className="glass-panel" style={{ padding: 0 }}>
+          <HistoryList history={history} clearHistory={clearHistory} />
         </div>
       </div>
     </div>
