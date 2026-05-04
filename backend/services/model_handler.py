@@ -19,7 +19,7 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
 ML_DIR = os.path.join(os.path.dirname(__file__), '..', 'ml-models')
-TFLITE_MODEL_PATH = os.path.join(ML_DIR, "mobnet-v2_gesture-model.tflite")
+H5_MODEL_PATH = os.path.join(ML_DIR, "mobnet-v2_gesture-model.h5")
 FACE_MODEL_PATH = os.path.join(ML_DIR, "face_detector.tflite")
 HAND_MODEL_PATH = os.path.join(ML_DIR, "hand_landmarker.task")
 CSV_PATH = os.path.join(ML_DIR, "class_labels.csv")
@@ -42,21 +42,16 @@ class GestureCNN:
                     self._labels.append(row['gesture'])
         except Exception as e:
             print(f"[GestureCNN] Error loading CSV: {e}")
-            self._labels = [
-                'Bathroom', 'Call', 'Drink', 'Eat', 'Help', 'Listen Up',
-                'No', 'Pain', 'Stop', 'When', 'Where', 'Yes'
-            ]
+            self._labels = ['Bathroom', 'Call', 'Drink', 'Eat', 'Help', 'Listen Up',
+                'No', 'Pain', 'Stop', 'When', 'Where', 'Yes']
 
-        # Load TFLite Model
+        # Load Keras Model
         try:
-            self.interpreter = tf.lite.Interpreter(model_path=TFLITE_MODEL_PATH)
-            self.interpreter.allocate_tensors()
-            self.input_details = self.interpreter.get_input_details()
-            self.output_details = self.interpreter.get_output_details()
-            print("[GestureCNN] TFLite model loaded successfully.")
+            self.model = tf.keras.models.load_model(H5_MODEL_PATH)
+            print("[GestureCNN] Keras H5 model loaded successfully.")
         except Exception as e:
-            print(f"[GestureCNN] Error loading TFLite model: {e}")
-            self.interpreter = None
+            print(f"[GestureCNN] Error loading Keras model: {e}")
+            self.model = None
 
         # Init MediaPipe Hand Landmarker
         try:
@@ -101,7 +96,7 @@ class GestureCNN:
         Returns:
             A human-readable gesture label string.
         """
-        if self.interpreter is None or self.hand_landmarker is None:
+        if self.model is None or self.hand_landmarker is None:
             return "Model not loaded properly"
 
         h, w, _ = frame_array.shape
@@ -171,15 +166,13 @@ class GestureCNN:
         roi = cv2.bitwise_and(roi_gray, roi_mask)
         roi = cv2.resize(roi, (224, 224))
 
-        # Preprocess for TFLite
+        # Preprocess for Keras
         img_input = cv2.cvtColor(roi, cv2.COLOR_GRAY2RGB)
         img_input = img_input.astype(np.float32) / 255.0
         img_input = np.expand_dims(img_input, axis=0)
 
         # Infer
-        self.interpreter.set_tensor(self.input_details[0]['index'], img_input)
-        self.interpreter.invoke()
-        pred = self.interpreter.get_tensor(self.output_details[0]['index'])
+        pred = self.model.predict(img_input, verbose=0)
         
         class_index = np.argmax(pred)
         
